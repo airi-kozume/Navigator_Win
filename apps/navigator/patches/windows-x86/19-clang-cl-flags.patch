@@ -1,0 +1,18 @@
+--- a/platform/build/moz.configure/toolchain.configure
++++ b/platform/build/moz.configure/toolchain.configure
+@@ -389,13 +389,10 @@
+                 # We're on MSVC; enable C++17 language mode.
+                 append_flag('-std:c++17')
+ 
+-    # We force clang-cl to emulate Visual C++ 2015 Update 3 with fallback to
+-    # cl.exe.
++    # Preserve the MSVC compatibility version. LLVM 21 no longer accepts
++    # the legacy option to retry compilation with cl.exe.
+     if info.type == 'clang-cl' and info.version != '19.00.24213':
+-        # Those flags are direct clang-cl flags that don't need -Xclang, add
+-        # them directly.
+         flags.append('-fms-compatibility-version=19.00.24213')
+-        flags.append('-fallback')
+ 
+     # Check compiler target
+     # --------------------------------------------------------------------

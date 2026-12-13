@@ -20,6 +20,8 @@ export PATH="$tools:$PATH"
 vc="${XP_VC_DIR:-/mnt/c/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.51.36231}"
 export XP_CL="$vc/bin/Hostx64/x86/cl.exe"
 ln -sfn "$vc/bin/Hostx64/x86/ml.exe" "$tools/ml.exe"
+# libffi's msvcc.sh invokes the assembler without the Windows suffix.
+ln -sfn ml.exe "$tools/ml"
 export AS=ml.exe
 export LIB="$vc/lib/x86;$WINDOWSSDKDIR/Lib/$sdk/ucrt/x86;$WINDOWSSDKDIR/Lib/$sdk/um/x86"
 export INCLUDE="$vc/../../../../DIA SDK/include;$vc/include;$WINDOWSSDKDIR/Include/$sdk/ucrt;$WINDOWSSDKDIR/Include/$sdk/shared;$WINDOWSSDKDIR/Include/$sdk/um"
