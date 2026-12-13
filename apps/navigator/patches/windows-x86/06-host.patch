@@ -1,0 +1,10 @@
+--- a/platform/build/moz.configure/windows.configure
++++ b/platform/build/moz.configure/windows.configure
+@@ -385,6 +385,7 @@
+     vc_host = {
+         'x86': 'x86',
+         'AMD64': 'x64',
++        'x86_64': 'x64',
+     }.get(platform.machine())
+ 
+     # From version 10.0.15063.0 onwards the bin path contains the version number.

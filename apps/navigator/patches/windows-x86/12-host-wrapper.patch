@@ -1,0 +1,15 @@
+--- a/platform/config/config.mk
++++ b/platform/config/config.mk
+@@ -119,10 +119,12 @@
+ CONFIG_TOOLS	= $(MOZ_BUILD_ROOT)/config
+ AUTOCONF_TOOLS	= $(MOZILLA_DIR)/build/autoconf
+ 
++ifeq ($(HOST_OS_ARCH),WINNT)
+ ifdef _MSC_VER
+ CC_WRAPPER ?= $(DEPTH)/config/action_cl$(BIN_SUFFIX)
+ CXX_WRAPPER ?= $(DEPTH)/config/action_cl$(BIN_SUFFIX)
+ endif # _MSC_VER
++endif
+ 
+ CC := $(CC_WRAPPER) $(CC)
+ CXX := $(CXX_WRAPPER) $(CXX)

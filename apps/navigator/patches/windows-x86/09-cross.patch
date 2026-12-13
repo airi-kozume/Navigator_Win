@@ -1,0 +1,26 @@
+--- a/platform/old-configure.in
++++ b/platform/old-configure.in
+@@ -106,6 +106,10 @@
+ if test "$COMPILE_ENVIRONMENT"; then
+ 
+ if test "$target" != "$host"; then
++    if test "$OS_TARGET" = WINNT; then
++        ac_exeext=.exe
++        ac_objext=obj
++    fi
+     MOZ_CROSS_COMPILER
+ else
+     AC_PROG_CC
+--- a/platform/js/src/old-configure.in
++++ b/platform/js/src/old-configure.in
+@@ -102,6 +102,10 @@
+ #     - $target (in its correct usage) is for compilers who generate code for a
+ #       different platform than $host, so it would not be used by Mozilla.
+ if test "$target" != "$host"; then
++    if test "$OS_TARGET" = WINNT; then
++        ac_exeext=.exe
++        ac_objext=obj
++    fi
+     MOZ_CROSS_COMPILER
+ else
+     AC_PROG_CC

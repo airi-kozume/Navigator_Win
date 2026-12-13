@@ -1,0 +1,11 @@
+--- a/platform/dom/plugins/ipc/hangui/plugin-hang-ui.exe.manifest
++++ b/platform/dom/plugins/ipc/hangui/plugin-hang-ui.exe.manifest
+@@ -6,7 +6,7 @@
+         name="plugin-hang-ui"
+         type="win32"
+ />
+-<description>Firefox Plugin Hang User Interface</description>
++<description>Kousaka Navigator Plugin Hang User Interface</description>
+ <dependency>
+         <dependentAssembly>
+                 <assemblyIdentity

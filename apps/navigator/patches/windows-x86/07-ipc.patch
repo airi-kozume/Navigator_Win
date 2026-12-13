@@ -1,0 +1,169 @@
+--- a/platform/ipc/chromium/src/base/lock_impl.h
++++ b/platform/ipc/chromium/src/base/lock_impl.h
+@@ -23,7 +23,7 @@
+ class LockImpl {
+  public:
+ #if defined(OS_WIN)
+-  using NativeHandle = SRWLOCK;
++  using NativeHandle = CRITICAL_SECTION;
+ #elif defined(OS_POSIX)
+   using NativeHandle =  pthread_mutex_t;
+ #endif
+--- a/platform/ipc/chromium/src/base/lock_impl_win.cc
++++ b/platform/ipc/chromium/src/base/lock_impl_win.cc
+@@ -7,20 +7,24 @@
+ namespace base {
+ namespace internal {
+ 
+-LockImpl::LockImpl() : native_handle_(SRWLOCK_INIT) {}
++LockImpl::LockImpl() {
++  ::InitializeCriticalSection(&native_handle_);
++}
+ 
+-LockImpl::~LockImpl() = default;
++LockImpl::~LockImpl() {
++  ::DeleteCriticalSection(&native_handle_);
++}
+ 
+ bool LockImpl::Try() {
+-  return !!::TryAcquireSRWLockExclusive(&native_handle_);
++  return !!::TryEnterCriticalSection(&native_handle_);
+ }
+ 
+ void LockImpl::Lock() {
+-  ::AcquireSRWLockExclusive(&native_handle_);
++  ::EnterCriticalSection(&native_handle_);
+ }
+ 
+ void LockImpl::Unlock() {
+-  ::ReleaseSRWLockExclusive(&native_handle_);
++  ::LeaveCriticalSection(&native_handle_);
+ }
+ 
+ }  // namespace internal
+--- a/platform/ipc/chromium/src/base/condition_variable.h
++++ b/platform/ipc/chromium/src/base/condition_variable.h
+@@ -103,8 +103,15 @@
+  private:
+ 
+ #if defined(OS_WIN)
+-  CONDITION_VARIABLE cv_;
+-  SRWLOCK* const srwlock_;
++  struct Waiter {
++    HANDLE event;
++    Waiter* next;
++  };
++  CRITICAL_SECTION* const user_lock_;
++  CRITICAL_SECTION queue_lock_;
++  Waiter* head_;
++  Waiter* tail_;
++  void Wake(bool all);
+ #elif defined(OS_POSIX)
+   pthread_cond_t condition_;
+   pthread_mutex_t* user_mutex_;
+--- a/platform/ipc/chromium/src/base/condition_variable_win.cc
++++ b/platform/ipc/chromium/src/base/condition_variable_win.cc
+@@ -5,18 +5,23 @@
+ #include "base/condition_variable.h"
+ 
+ #include "base/lock.h"
++#include "mozilla/Assertions.h"
+ #include "base/logging.h"
+ #include "base/time.h"
+ 
+ ConditionVariable::ConditionVariable(Lock* user_lock)
+-    : srwlock_(user_lock->lock_.native_handle())
++    : user_lock_(user_lock->lock_.native_handle()),
++      head_(nullptr), tail_(nullptr)
+ {
+   DCHECK(user_lock);
+-  InitializeConditionVariable(&cv_);
++  InitializeCriticalSection(&queue_lock_);
+ }
+ 
+ 
+-ConditionVariable::~ConditionVariable() = default;
++ConditionVariable::~ConditionVariable() {
++  DCHECK(!head_);
++  DeleteCriticalSection(&queue_lock_);
++}
+ 
+ void ConditionVariable::Wait() {
+   // Default to "wait forever" timing, which means have to get a Signal()
+@@ -27,21 +32,66 @@
+ void ConditionVariable::TimedWait(const base::TimeDelta& max_time) {
+   DWORD timeout = static_cast<DWORD>(max_time.InMilliseconds());
+ 
+-  if (!SleepConditionVariableSRW(&cv_, srwlock_, timeout, 0)) {
+-    // On failure, we only expect the CV to timeout. Any other error value means
+-    // that we've unexpectedly woken up.
+-    // Note that WAIT_TIMEOUT != ERROR_TIMEOUT. WAIT_TIMEOUT is used with the
+-    // WaitFor* family of functions as a direct return value. ERROR_TIMEOUT is
+-    // used with GetLastError().
+-    DCHECK_EQ(static_cast<DWORD>(ERROR_TIMEOUT), GetLastError());
++  // Register before releasing the caller's lock. Each event belongs to
++  // one wait, so a late signal cannot escape to the next invocation.
++  Waiter waiter = {CreateEventW(nullptr, FALSE, FALSE, nullptr), nullptr};
++  MOZ_RELEASE_ASSERT(waiter.event);
++  EnterCriticalSection(&queue_lock_);
++  if (tail_) {
++    tail_->next = &waiter;
++  } else {
++    head_ = &waiter;
+   }
++  tail_ = &waiter;
++  LeaveCriticalSection(&queue_lock_);
++  LeaveCriticalSection(user_lock_);
++
++  DWORD result = WaitForSingleObject(waiter.event, timeout);
++  MOZ_RELEASE_ASSERT(result == WAIT_OBJECT_0 || result == WAIT_TIMEOUT);
++  if (result == WAIT_TIMEOUT) {
++    // Wake may already have removed us while the timeout was delivered.
++    EnterCriticalSection(&queue_lock_);
++    Waiter* prev = nullptr;
++    for (Waiter* w = head_; w; prev = w, w = w->next) {
++      if (w == &waiter) {
++        if (prev) {
++          prev->next = w->next;
++        } else {
++          head_ = w->next;
++        }
++        if (tail_ == w) {
++          tail_ = prev;
++        }
++        break;
++      }
++    }
++    LeaveCriticalSection(&queue_lock_);
++  }
++  CloseHandle(waiter.event);
++  EnterCriticalSection(user_lock_);
++}
++
++void ConditionVariable::Wake(bool all) {
++  EnterCriticalSection(&queue_lock_);
++  while (head_) {
++    Waiter* w = head_;
++    head_ = w->next;
++    if (!head_) {
++      tail_ = nullptr;
++    }
++    // The waiter can leave its stack frame as soon as this succeeds.
++    MOZ_RELEASE_ASSERT(SetEvent(w->event));
++    if (!all) {
++      break;
++    }
++  }
++  LeaveCriticalSection(&queue_lock_);
+ }
+ 
+ void ConditionVariable::Broadcast() {
+-  WakeAllConditionVariable(&cv_);
++  Wake(true);
+ }
+ 
+ void ConditionVariable::Signal() {
+-  WakeConditionVariable(&cv_);
++  Wake(false);
+ }
+-

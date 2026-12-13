@@ -1,0 +1,19 @@
+--- a/platform/moz.configure
++++ b/platform/moz.configure
+@@ -210,9 +210,14 @@
+     return ver
+ 
+ # And that makensis is 32-bit.
+-@depends_if(nsis)
++@depends(nsis, host)
+ @checking('for 32-bit NSIS')
+-def nsis_binary_type(nsis):
++def nsis_binary_type(nsis, host):
++    if not nsis:
++        return
++    if host.kernel != 'WINNT' and not nsis.lower().endswith('.exe'):
++        # Native cross makensis runs on the build host.
++        return 'host tool'
+     bin_type = windows_binary_type(nsis)
+     if bin_type != 'win32':
+         raise FatalCheckError('%s is not a 32-bit Windows application' % nsis)

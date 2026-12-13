@@ -1,0 +1,71 @@
+# Navigator XP development build
+
+The initial target is XP Professional SP3 x86 with SSE2. No XP installation,
+executable, runtime, or release has been validated.
+
+Start with the restored 35.1.0 Kousaka tree described in build/XP-HANDOFF.md,
+including all four extra files. The scripts operate directly on this XP checkout.
+Keep objects in build/windows-x86. From the repository root run
+
+```sh
+bash apps/navigator/scripts/prepare-xp.sh
+bash apps/navigator/scripts/configure-xp-wsl.sh
+```
+
+The WSL recipe uses Bash, Git, Python 3 with Pillow, clang-cl and LLD 21,
+NASM, Yasm, native NSIS, Windows SDK 10.0.26100.0 and VS Build Tools
+14.51.36231. WSL interop must work for mt.exe. Start with a fresh object
+directory when changing toolchains. See the script for local SDK overrides.
+These development tools do not establish XP runtime compatibility.
+
+The numbered patches are local changes against Pale Moon
+2ff220f69771d9b2c00262119473602387469b0b and UXP
+719b9d6dcde5eb89416e98e59c66d107b44d11c6. Retain each file's original
+license and notices, including the Chromium BSD notices in IPC and MPL 2.0
+in UXP. No external fork patches were imported. The original Precise NSS
+change is under __USE_GNU. It provides no Windows compatibility.
+
+The SDK check remains at 603 for declarations. The x86 linker subsystem is
+5.01. Inspect actual EXEs and DLLs for versions, mitigation flags and all
+imports including delayed and transitive CRT dependencies before running.
+The clock fallback needs a sample within every 32-bit tick period. Exercise
+rollover and QPC failure, concurrent Cairo initialization, and IPC timeout,
+signal and broadcast races. Critical sections allow recursive acquisition.
+Review SpiderMonkey and mozjemalloc SRW calls before attempting XP startup.
+
+The Windows chrome uses the existing Kirino and Ayase frame. The ICO files
+reuse the orange Crystal artwork under branding/assets/NOTICE. All five
+icon roles currently use the same image. Audit shortcuts, installer art,
+registry, services, profile paths, packaged resources and About rights before
+distribution. Preserve generated icons, visual elements, both nested diffs
+and extra files in a future source freeze. Linux validation does not cover XP.
+
+## Build record, 2026-12-13
+
+After configure, use `bash apps/navigator/scripts/configure-xp-wsl.sh build -j4`.
+The same script accepts `make -j4 compile` after export for incremental work.
+Use a fresh object directory before validation. Header and unified source
+dependencies can be stale because this Linux host lacks action_cl.exe.
+The MIDL wrapper uses WSL interop with the Windows compiler and SDK include
+paths. The manifest wrapper temporarily stages local outputs in Windows
+TEMP because mt.exe incorrectly prefixes UNC paths. No SDK files are shipped.
+
+Configure succeeded. The generated make configuration selects i686, SSE2 for
+optimization and the installer, 5.01 for the GUI and DLL subsystem, and the
+Kousaka vendor, basename and UA. Staged application.ini has all four expected
+identity values. The installer and packaged chrome remain unexamined.
+
+Static inspection found PE32 i386 subsystem 5.01 in mozglue.dll, IA2Marshal.dll
+and plugin-hang-ui.exe. Rebuilding mfbt and relinking mozglue after the
+double-conversion constexpr change removed the remaining direct SRW and
+condition variable imports. The allocator uses interlocked locks with a
+Sleep fallback. Check contention, starvation and low-memory behavior on XP.
+MSVCP140, VCRUNTIME140 and Universal CRT API sets remain dependencies.
+An XP-compatible private runtime and transitive import audit are outstanding.
+
+Clang 21 treats MIDL proxy function pointer mismatches as errors. The two
+generated proxy directories retain warnings pending an x86 ABI review.
+Verify manifest resources, SafeSEH and other mitigations on the final PEs.
+The configure probe warnings about unused linker flags require separate
+review. No browser startup, TLS, UI, profile, SSE2 execution, installer or
+hardware tests have run. No release is authorized.

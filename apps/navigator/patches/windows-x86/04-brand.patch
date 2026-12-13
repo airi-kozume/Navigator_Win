@@ -1,0 +1,47 @@
+--- a/palemoon/app/palemoon.exe.manifest
++++ b/palemoon/app/palemoon.exe.manifest
+@@ -3,10 +3,10 @@
+ <assemblyIdentity
+         version="1.0.0.0"
+         processorArchitecture="*"
+-        name="Pale Moon"
++        name="Kousaka.KousakaNavigator"
+         type="win32"
+ />
+-<description>Pale Moon</description>
++<description>Kousaka Navigator</description>
+ <application>
+   <windowsSettings>
+ 	<activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+--- a/palemoon/app/Makefile.in
++++ b/palemoon/app/Makefile.in
+@@ -36,7 +36,7 @@
+ ifeq ($(OS_ARCH),WINNT)
+ # Rebuild firefox.exe if the manifest changes - it's included by splash.rc.
+ # (this dependency should really be just for firefox.exe, not other targets)
+-EXTRA_DEPS += $(PROGRAM).manifest
++EXTRA_DEPS += palemoon.exe.manifest
+ endif
+ 
+ PROGRAMS_DEST = $(DIST)/bin
+--- a/palemoon/themes/windows/jar.mn
++++ b/palemoon/themes/windows/jar.mn
+@@ -20,6 +20,7 @@
+   skin/classic/browser/appmenu-icons.png
+   skin/classic/browser/appmenu-dropmarker.png
+ * skin/classic/browser/browser.css
++  skin/classic/browser/kousaka-theme-frame.jpg (../linux/kousaka-theme-frame.jpg)
+   skin/classic/browser/caption-buttons.svg
+   skin/classic/browser/click-to-play-warning-stripes.png
+ * skin/classic/browser/engineManager.css
+--- a/palemoon/branding/unofficial/moz.build
++++ b/palemoon/branding/unofficial/moz.build
+@@ -14,7 +14,7 @@
+ 
+ if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
+     FINAL_TARGET_FILES['..'] += [
+-        'palemoon.VisualElementsManifest.xml',
++        'kousaka-navigator.VisualElementsManifest.xml',
+     ]
+     FINAL_TARGET_FILES.VisualElements += [
+         'VisualElements_150.png',

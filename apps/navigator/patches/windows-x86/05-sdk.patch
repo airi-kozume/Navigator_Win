@@ -1,0 +1,21 @@
+--- a/platform/build/moz.configure/windows.configure
++++ b/platform/build/moz.configure/windows.configure
+@@ -56,14 +56,16 @@
+ @imports('os')
+ @imports('re')
+ @imports(_from='__builtin__', _import='sorted')
+-@imports(_from='__builtin__', _import='WindowsError')
++@imports(_from='__builtin__', _import='OSError')
+ def get_sdk_dirs(sdk, subdir):
+     def get_dirs_containing(sdk, stem, subdir):
+         base = os.path.join(sdk, stem)
++        if not os.path.isdir(base):
++            base = os.path.join(sdk, stem.capitalize())
+         try:
+             subdirs = [d for d in os.listdir(base)
+                        if os.path.isdir(os.path.join(base, d))]
+-        except WindowsError:
++        except OSError:
+             subdirs = []
+         if not subdirs:
+             return ()

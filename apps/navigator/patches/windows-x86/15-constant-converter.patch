@@ -1,0 +1,24 @@
+--- a/platform/mfbt/double-conversion/double-conversion.h
++++ b/platform/mfbt/double-conversion/double-conversion.h
+@@ -105,7 +105,7 @@
+   //   ToPrecision(230.0, 2) -> "230"
+   //   ToPrecision(230.0, 2) -> "230."  with EMIT_TRAILING_DECIMAL_POINT.
+   //   ToPrecision(230.0, 2) -> "2.3e2" with EMIT_TRAILING_ZERO_AFTER_POINT.
+-  DoubleToStringConverter(int flags,
++  constexpr DoubleToStringConverter(int flags,
+                           const char* infinity_symbol,
+                           const char* nan_symbol,
+                           char exponent_character,
+--- a/platform/mfbt/double-conversion/double-conversion.cc
++++ b/platform/mfbt/double-conversion/double-conversion.cc
+@@ -40,8 +40,8 @@
+ namespace double_conversion {
+ 
+ const DoubleToStringConverter& DoubleToStringConverter::EcmaScriptConverter() {
+-  int flags = UNIQUE_ZERO | EMIT_POSITIVE_EXPONENT_SIGN;
+-  static DoubleToStringConverter converter(flags,
++  constexpr int flags = UNIQUE_ZERO | EMIT_POSITIVE_EXPONENT_SIGN;
++  static constexpr DoubleToStringConverter converter(flags,
+                                            "Infinity",
+                                            "NaN",
+                                            'e',

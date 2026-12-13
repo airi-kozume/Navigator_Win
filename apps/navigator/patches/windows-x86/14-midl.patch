@@ -1,0 +1,18 @@
+--- a/platform/accessible/interfaces/msaa/moz.build
++++ b/platform/accessible/interfaces/msaa/moz.build
+@@ -38,3 +38,6 @@
+ # which clang-cl complains about.  MSVC doesn't, so turn this warning off.
+ if CONFIG['CLANG_CL']:
+     CFLAGS += ['-Wno-extra-tokens']
++    # MIDL emits proxy tables with type-erased RPC stub signatures.
++    # Keep the diagnostic visible for the generated C translation units.
++    CFLAGS += ['-Wno-error=incompatible-function-pointer-types']
+--- a/platform/accessible/interfaces/ia2/moz.build
++++ b/platform/accessible/interfaces/ia2/moz.build
+@@ -30,3 +30,6 @@
+ # which clang-cl complains about.  MSVC doesn't, so turn this warning off.
+ if CONFIG['CLANG_CL']:
+     CXXFLAGS += ['-Wno-extra-tokens']
++    # MIDL emits proxy tables with type-erased RPC stub signatures.
++    # Keep the diagnostic visible for the generated C translation units.
++    CFLAGS += ['-Wno-error=incompatible-function-pointer-types']

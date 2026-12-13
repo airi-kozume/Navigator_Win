@@ -1,0 +1,82 @@
+--- a/platform/memory/mozjemalloc/jemalloc.c
++++ b/platform/memory/mozjemalloc/jemalloc.c
+@@ -473,8 +473,23 @@
+  * issues in some cases.
+  */
+ #if defined(MOZ_MEMORY_WINDOWS)
+-#define malloc_mutex_t SRWLOCK
+-#define malloc_spinlock_t SRWLOCK
++/* Allocator locks must not allocate during bootstrap. Keep them inline,
++ * including the per-run locks, and yield under sustained contention. */
++typedef volatile LONG malloc_mutex_t;
++typedef malloc_mutex_t malloc_spinlock_t;
++
++static void
++malloc_xp_lock(malloc_mutex_t *lock)
++{
++    unsigned spins = 0;
++    while (InterlockedCompareExchange(lock, 1, 0) != 0) {
++        if (++spins < 64) {
++            YieldProcessor();
++        } else {
++            Sleep(1);
++        }
++    }
++}
+ #elif defined(MOZ_MEMORY_DARWIN)
+ typedef struct {
+ 	OSSpinLock	lock;
+@@ -1397,7 +1412,7 @@
+ malloc_mutex_init(malloc_mutex_t *mutex)
+ {
+ #if defined(MOZ_MEMORY_WINDOWS)
+-    InitializeSRWLock(mutex);
++    *mutex = 0;
+ #elif defined(MOZ_MEMORY_DARWIN)
+ 	mutex->lock = OS_SPINLOCK_INIT;
+ #elif defined(MOZ_MEMORY_LINUX)
+@@ -1435,7 +1450,7 @@
+ {
+ 
+ #if defined(MOZ_MEMORY_WINDOWS)
+-	AcquireSRWLockExclusive(mutex);
++	malloc_xp_lock(mutex);
+ #elif defined(MOZ_MEMORY_DARWIN)
+ 	OSSpinLockLock(&mutex->lock);
+ #else
+@@ -1448,7 +1463,7 @@
+ {
+ 
+ #if defined(MOZ_MEMORY_WINDOWS)
+-	ReleaseSRWLockExclusive(mutex);
++	InterlockedExchange(mutex, 0);
+ #elif defined(MOZ_MEMORY_DARWIN)
+ 	OSSpinLockUnlock(&mutex->lock);
+ #else
+@@ -1463,7 +1478,7 @@
+ malloc_spin_init(malloc_spinlock_t *lock)
+ {
+ #if defined(MOZ_MEMORY_WINDOWS)
+-	InitializeSRWLock(lock);
++	*lock = 0;
+ #elif defined(MOZ_MEMORY_DARWIN)
+ 	lock->lock = OS_SPINLOCK_INIT;
+ #elif defined(MOZ_MEMORY_LINUX)
+@@ -1490,7 +1505,7 @@
+ {
+ 
+ #if defined(MOZ_MEMORY_WINDOWS)
+-	AcquireSRWLockExclusive(lock);
++	malloc_xp_lock(lock);
+ #elif defined(MOZ_MEMORY_DARWIN)
+ 	OSSpinLockLock(&lock->lock);
+ #else
+@@ -1502,7 +1517,7 @@
+ malloc_spin_unlock(malloc_spinlock_t *lock)
+ {
+ #if defined(MOZ_MEMORY_WINDOWS)
+-	ReleaseSRWLockExclusive(lock);
++	InterlockedExchange(lock, 0);
+ #elif defined(MOZ_MEMORY_DARWIN)
+ 	OSSpinLockUnlock(&lock->lock);
+ #else

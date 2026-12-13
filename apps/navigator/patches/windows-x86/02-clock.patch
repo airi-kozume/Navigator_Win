@@ -1,0 +1,68 @@
+--- a/platform/mozglue/misc/TimeStamp_windows.cpp
++++ b/platform/mozglue/misc/TimeStamp_windows.cpp
+@@ -140,6 +140,25 @@
+ // It is protecting the globals bellow.
+ static CRITICAL_SECTION sTimeStampLock;
+ 
++typedef ULONGLONG (WINAPI *TickCount64Fn)();
++static TickCount64Fn sTickCount64;
++
++static ULONGLONG
++TickMilliseconds()
++{
++  if (sTickCount64) {
++    return sTickCount64();
++  }
++
++  // Sample inside the lock so racing callers cannot simulate a wrap.
++  // Like any extension of a 32-bit clock, sample at least once per wrap.
++  AutoCriticalSection lock(&sTimeStampLock);
++  static ULONGLONG ticks = 0;
++  DWORD now = ::GetTickCount();
++  ticks += DWORD(now - DWORD(ticks));
++  return ticks;
++}
++
+ // ----------------------------------------------------------------------------
+ // Global lock protected variables
+ // ----------------------------------------------------------------------------
+@@ -321,7 +340,7 @@
+   if (duration < sHardFailureLimit) {
+     // Interval between the two time stamps is very short, consider
+     // QPC as unstable and record a failure.
+-    uint64_t now = ms2mt(GetTickCount64());
++    uint64_t now = ms2mt(TickMilliseconds());
+ 
+     AutoCriticalSection lock(&sTimeStampLock);
+ 
+@@ -453,14 +472,19 @@
+ 
+   InitializeCriticalSectionAndSpinCount(&sTimeStampLock, kLockSpinCount);
+ 
++  sTickCount64 = reinterpret_cast<TickCount64Fn>(
++    ::GetProcAddress(::GetModuleHandleW(L"kernel32.dll"), "GetTickCount64"));
+   sHasStableTSC = HasStableTSC();
+   LOG(("TimeStamp: HasStableTSC=%d", sHasStableTSC));
+ 
+   LARGE_INTEGER freq;
+   sUseQPC = ::QueryPerformanceFrequency(&freq);
+   if (!sUseQPC) {
+-    // No Performance Counter.  Fall back to use GetTickCount64.
+-    InitResolution();
++    // A millisecond clock has 1000 ticks per second. InitResolution
++    // would query the unavailable counter and divide by zero.
++    sFrequencyPerSec = 1000;
++    sResolution = kNsPerMillisec;
++    sResolutionSigDigs = kNsPerMillisec;
+ 
+     LOG(("TimeStamp: using GetTickCount64"));
+     return;
+@@ -489,7 +513,7 @@
+ 
+   // Both values are in [mt] units.
+   ULONGLONG QPC = useQPC ? PerformanceCounter() : uint64_t(0);
+-  ULONGLONG GTC = ms2mt(GetTickCount64());
++  ULONGLONG GTC = ms2mt(TickMilliseconds());
+   return TimeStamp(TimeStampValue(GTC, QPC, useQPC));
+ }
+ 

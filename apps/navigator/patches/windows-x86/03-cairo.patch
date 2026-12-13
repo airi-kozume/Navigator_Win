@@ -1,0 +1,45 @@
+--- a/platform/gfx/cairo/cairo/src/cairo-mutex-impl-private.h
++++ b/platform/gfx/cairo/cairo/src/cairo-mutex-impl-private.h
+@@ -154,14 +154,36 @@
+ 
+ # include <windows.h>
+ 
+-  typedef SRWLOCK cairo_mutex_impl_t;
++  typedef struct {
++      volatile LONG state;
++      CRITICAL_SECTION section;
++  } cairo_mutex_impl_t;
++
++  /* Static mutexes can be used before the first surface is created.
++   * Publish the initialized critical section with an interlocked store. */
++  static inline void
++  _cairo_xp_lock (cairo_mutex_impl_t *m)
++  {
++      if (InterlockedCompareExchange (&m->state, 1, 0) == 0) {
++          InitializeCriticalSection (&m->section);
++          InterlockedExchange (&m->state, 2);
++      } else {
++          while (InterlockedCompareExchange (&m->state, 2, 2) != 2)
++              Sleep (1);
++      }
++      EnterCriticalSection (&m->section);
++  }
+ 
+ # define CAIRO_MUTEX_IMPL_WIN32 1
+-# define CAIRO_MUTEX_IMPL_LOCK(mutex) AcquireSRWLockExclusive (&(mutex))
+-# define CAIRO_MUTEX_IMPL_UNLOCK(mutex) ReleaseSRWLockExclusive (&(mutex))
+-# define CAIRO_MUTEX_IMPL_INIT(mutex) InitializeSRWLock (&(mutex))
+-# define CAIRO_MUTEX_IMPL_FINI(mutex) CAIRO_MUTEX_IMPL_NOOP
+-# define CAIRO_MUTEX_IMPL_NIL_INITIALIZER SRWLOCK_INIT
++# define CAIRO_MUTEX_IMPL_LOCK(mutex) _cairo_xp_lock (&(mutex))
++# define CAIRO_MUTEX_IMPL_UNLOCK(mutex) LeaveCriticalSection (&(mutex).section)
++# define CAIRO_MUTEX_IMPL_NIL_INITIALIZER { 0 }
++# define CAIRO_MUTEX_IMPL_FINI(mutex) do { \
++    if ((mutex).state == 2) { \
++        DeleteCriticalSection (&(mutex).section); \
++        (mutex).state = 0; \
++    } \
++} while (0)
+ 
+ #elif defined __OS2__ /******************************************************/
+ 
