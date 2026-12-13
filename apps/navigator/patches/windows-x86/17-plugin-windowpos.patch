@@ -1,0 +1,24 @@
+--- a/platform/dom/plugins/ipc/PluginInstanceChild.cpp
++++ b/platform/dom/plugins/ipc/PluginInstanceChild.cpp
+@@ -3720,16 +3720,18 @@
+     // their location... or at least Flash does: Silverlight uses the
+     // window.x/y passed to NPP_SetWindow
+ 
+-    if (mPluginIface->event) {
++    const CheckedInt<int> width(mWindow.width);
++    const CheckedInt<int> height(mWindow.height);
++    if (mPluginIface->event && width.isValid() && height.isValid()) {
+         WINDOWPOS winpos = {
+             0, 0,
+             mWindow.x, mWindow.y,
+-            mWindow.width, mWindow.height,
++            width.value(), height.value(),
+             0
+         };
+         NPEvent pluginEvent = {
+             WM_WINDOWPOSCHANGED, 0,
+-            (LPARAM) &winpos
++            reinterpret_cast<uintptr_t>(&winpos)
+         };
+         mPluginIface->event(&mData, &pluginEvent);
+     }
