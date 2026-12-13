@@ -1,0 +1,12 @@
+--- a/platform/dom/workers/ServiceWorkerPrivate.cpp
++++ b/platform/dom/workers/ServiceWorkerPrivate.cpp
+@@ -1355,7 +1355,8 @@
+     rv = httpChannel->GetReferrerPolicy(&referrerPolicy);
+     NS_ENSURE_SUCCESS(rv, rv);
+     switch (referrerPolicy) {
+-      case nsIHttpChannel::REFERRER_POLICY_UNSET:
++    // MS-compatible enums can expose the IDL's UINT32_MAX sentinel as -1.
++    case static_cast<uint32_t>(nsIHttpChannel::REFERRER_POLICY_UNSET):
+       mReferrerPolicy = ReferrerPolicy::_empty;
+       break;
+     case nsIHttpChannel::REFERRER_POLICY_NO_REFERRER:
