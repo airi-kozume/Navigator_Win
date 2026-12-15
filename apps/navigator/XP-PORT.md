@@ -69,3 +69,30 @@ Verify manifest resources, SafeSEH and other mitigations on the final PEs.
 The configure probe warnings about unused linker flags require separate
 review. No browser startup, TLS, UI, profile, SSE2 execution, installer or
 hardware tests have run. No release is authorized.
+
+## XP x86 development checkpoint, 2026-12-14
+
+The WSL build now emits a PE32 5.01 Kousaka launcher. That alone cannot
+start the browser. The engine link, complete payload and XP tests remain
+release gates. Keep the existing Linux branding changes in both source trees.
+
+Run bash scripts/prepare-xp.sh from apps/navigator before configuring.
+The WSL wrapper builds a private XP compatibility object from Chuyu-Team
+YY-Thunks commit 34cef89dbe0609cc9e15f61c22f3e1981a6db279
+(https://github.com/Chuyu-Team/YY-Thunks, MIT, see compliance/YY-Thunks-LICENSE.txt).
+scripts/build-xp-thunks.sh adapts src/Build.cmd and the unit test project
+header list to WSL, uses MSVC x86 SSE2 with stack checks, and supplies linker
+aliases for optional hooks. Patch 31 selects the DLL startup entry point.
+Retain the MIT notice with any copy. Test TLS initialization, synchronization
+and startup on XP before relying on these fallbacks.
+
+Run bash scripts/prepare-xp-runtime.sh with curl and cabextract for private
+testing only. It pins the Microsoft x86 14.27.29114.0 package by SHA-256.
+Windows Authenticode reported a valid Microsoft signature on the installer
+checked here. It was extracted without installation. Confirm redistribution
+rights and compatibility with the newer compiler before packaging.
+Run python3 scripts/xp-imports.py build/windows-x86/dist/bin build/xp-runtime
+with pefile, adding --system32 pointing to a reference XP SP3 x86 System32
+for OS export checks. Review delayed imports separately. Microsoft runtime
+DLLs report subsystem versions above 5.01. Preserve their original bytes
+and verify actual loader behavior in the VM.

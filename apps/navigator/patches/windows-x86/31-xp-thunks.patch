@@ -1,0 +1,19 @@
+--- a/platform/config/rules.mk
++++ b/platform/config/rules.mk
+@@ -759,6 +759,16 @@
+ # so instead of deleting .o files after repacking them into a dylib, we make
+ # symlinks back to the originals. The symlinks are a no-op for stabs debugging,
+ # so no need to conditionalize on OS version or debugging format.
++
++# XP x86 only. Resolve newer imports before the Windows SDK import libs.
++# Use the YY-Thunks entry point for DLL thread-local initialization.
++ifdef NAVIGATOR_XP_THUNKS
++ifneq (,$(filter xul.dll mozjs.dll gkmedias.dll icu78.dll libGLESv2.dll mozavcodec.dll mozavutil.dll mozsqlite3.dll,$(SHARED_LIBRARY)))
++EXTRA_DEPS += $(NAVIGATOR_XP_THUNKS)
++EXTRA_DSO_LDOPTS += $(NAVIGATOR_XP_THUNKS) -ENTRY:DllMainCRTStartupForYY_Thunks
++EXTRA_DSO_LDOPTS += -alternatename:_YY_ThunksOriginalDllMainCRTStartup@12=__DllMainCRTStartup@12
++endif
++endif
+ 
+ $(SHARED_LIBRARY): $(OBJS) $(RESFILE) $(RUST_STATIC_LIB_FOR_SHARED_LIB) $(STATIC_LIBS_DEPS) $(EXTRA_DEPS) $(GLOBAL_DEPS)
+ 	$(REPORT_BUILD)

@@ -1,0 +1,11 @@
+--- a/palemoon/app/nsBrowserApp.cpp
++++ b/palemoon/app/nsBrowserApp.cpp
+@@ -75,7 +75,7 @@
+     decltype(MessageBoxW)* messageBoxW =
+       (decltype(MessageBoxW)*) GetProcAddress(user32, "MessageBoxW");
+     if (messageBoxW) {
+-      messageBoxW(nullptr, wide_msg, L"Pale Moon", MB_OK
++      messageBoxW(nullptr, wide_msg, L"Kousaka Navigator", MB_OK
+                                                | MB_ICONERROR
+                                                | MB_SETFOREGROUND);
+     }

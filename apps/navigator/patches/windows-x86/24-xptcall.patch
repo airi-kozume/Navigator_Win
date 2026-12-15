@@ -1,0 +1,21 @@
+--- a/platform/xpcom/reflect/xptcall/md/win32/xptcstubs.cpp
++++ b/platform/xpcom/reflect/xptcall/md/win32/xptcstubs.cpp
+@@ -127,7 +127,8 @@
+ 
+ #else
+ 
+-asm(".text\n\t"
++asm(".att_syntax prefix\n\t"
++    ".text\n\t"
+     ".align     4\n\t"
+     "SharedStub:\n\t"
+     "push       %ebp\n\t"
+@@ -156,7 +157,7 @@
+ #ifdef __clang__
+ 
+ #define STUB_ENTRY(n) \
+-asm(".text\n\t" \
++asm(".att_syntax prefix\n\t.text\n\t" \
+     ".align     4\n\t" \
+     ".globl     \"?Stub" #n "@nsXPTCStubBase@@UAG?AW4nsresult@@XZ\"\n\t" \
+     ".def       \"?Stub" #n "@nsXPTCStubBase@@UAG?AW4nsresult@@XZ\"; \n\t" \

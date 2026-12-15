@@ -1,0 +1,13 @@
+--- a/platform/python/mozbuild/mozbuild/frontend/data.py
++++ b/platform/python/mozbuild/mozbuild/frontend/data.py
+@@ -354,7 +354,9 @@
+         # The '$' check is here as a special temporary rule, allowing the
+         # inherited use of make variables, most notably in TK_LIBS.
+         if not lib.startswith('$') and not lib.startswith('-'):
+-            if self.config.substs.get('GNU_CC'):
++            if (self.config.substs.get('GNU_CC') or
++                    (self.KIND == 'host' and
++                     self.config.substs.get('HOST_CC_TYPE') in ('gcc', 'clang'))):
+                 lib = '-l%s' % lib
+             else:
+                 lib = '%s%s%s' % (

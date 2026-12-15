@@ -1,0 +1,24 @@
+--- a/platform/security/nss/lib/freebl/intel-gcm-wrap.c
++++ b/platform/security/nss/lib/freebl/intel-gcm-wrap.c
+@@ -41,6 +41,10 @@
+     gcmIVContext gcm_iv;
+ };
+ 
++/* Only this hardware implementation needs SSSE3 shuffle intrinsics. */
++#if defined(__clang__) && defined(_WIN32)
++__attribute__((target("ssse3")))
++#endif
+ SECStatus intel_aes_gcmInitCounter(intel_AES_GCMContext *gcm,
+                                    const unsigned char *iv,
+                                    unsigned long ivLen, unsigned long tagBits,
+--- a/platform/security/nss/lib/freebl/rijndael.c
++++ b/platform/security/nss/lib/freebl/rijndael.c
+@@ -1018,7 +1018,7 @@
+         case NSS_AES_GCM:
+ #if defined(INTEL_GCM) && defined(USE_HW_AES)
+             if (aesni_support() && (keysize % 8) == 0 && avx_support() &&
+-                clmul_support()) {
++                clmul_support() && ssse3_support()) {
+                 cx->worker_cx = intel_AES_GCM_CreateContext(cx, cx->worker, iv);
+                 cx->worker = (freeblCipherFunc)(encrypt ? intel_AES_GCM_EncryptUpdate
+                                                         : intel_AES_GCM_DecryptUpdate);

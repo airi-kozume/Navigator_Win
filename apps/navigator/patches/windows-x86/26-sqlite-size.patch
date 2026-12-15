@@ -1,0 +1,13 @@
+--- a/platform/db/sqlite3/src/sqlite3.c
++++ b/platform/db/sqlite3/src/sqlite3.c
+@@ -28373,6 +28373,10 @@
+ #  include <malloc.h>
+ #  if defined(SQLITE_USE_MALLOC_USABLE_SIZE)
+ #    if !defined(SQLITE_MALLOCSIZE)
++#      if defined(_WIN32) && defined(MOZ_MEMORY) && defined(SQLITE_WITHOUT_MSIZE)
++         /* Provided by mozglue, absent from the Windows CRT headers. */
++         extern size_t malloc_usable_size(MALLOC_USABLE_SIZE_CONST_PTR void *);
++#      endif
+ #      define SQLITE_MALLOCSIZE(x)   malloc_usable_size(x)
+ #    endif
+ #  elif defined(SQLITE_USE_MSIZE)

@@ -1,0 +1,438 @@
+--- a/palemoon/branding/unofficial/branding.nsi
++++ b/palemoon/branding/unofficial/branding.nsi
+@@ -8,9 +8,9 @@
+ 
+ # BrandFullNameInternal is used for some registry and file system values
+ # instead of BrandFullName and typically should not be modified.
+-!define BrandFullNameInternal "New Moon"
+-!define CompanyName           "Moonchild Productions"
+-!define URLInfoAbout          "http://www.palemoon.org"
+-!define URLUpdateInfo         "http://www.palemoon.org"
+-!define HelpLink              "http://www.palemoon.org"
+-!define URLSystemRequirements "http://www.palemoon.org/download.shtml"
++!define BrandFullNameInternal "Kousaka Navigator"
++!define CompanyName           "Project Kousaka"
++!define URLInfoAbout          "https://github.com/Kousaka-Linux/Navigator"
++!define URLUpdateInfo         "https://github.com/Kousaka-Linux/Navigator/releases"
++!define HelpLink              "https://github.com/Kousaka-Linux/Navigator/issues"
++!define URLSystemRequirements "https://github.com/Kousaka-Linux/Navigator#-system-requirements"
+--- a/palemoon/components/shell/nsWindowsShellService.cpp
++++ b/palemoon/components/shell/nsWindowsShellService.cpp
+@@ -101,18 +101,18 @@
+ //    .htm .html .shtml .xht .xhtml 
+ //   are mapped like so:
+ //
+-//   HKCU\SOFTWARE\Classes\.<ext>\      (default)         REG_SZ     PaleMoonHTML
++//   HKCU\SOFTWARE\Classes\.<ext>\      (default)         REG_SZ     KousakaNavigatorHTML
+ //
+ //   as aliases to the class:
+ //
+-//   HKCU\SOFTWARE\Classes\PaleMoonHTML\
++//   HKCU\SOFTWARE\Classes\KousakaNavigatorHTML\
+ //     DefaultIcon                      (default)         REG_SZ     <apppath>,1
+ //     shell\open\command               (default)         REG_SZ     <apppath> -osint -url "%1"
+ //     shell\open\ddeexec               (default)         REG_SZ     <empty string>
+ //
+ // - Windows Vista and above Protocol Handler
+ //
+-//   HKCU\SOFTWARE\Classes\PaleMoonURL\  (default)         REG_SZ     <appname> URL
++//   HKCU\SOFTWARE\Classes\KousakaNavigatorURL\  (default)         REG_SZ     <appname> URL
+ //                                      EditFlags         REG_DWORD  2
+ //                                      FriendlyTypeName  REG_SZ     <appname> URL
+ //     DefaultIcon                      (default)         REG_SZ     <apppath>,1
+@@ -156,7 +156,7 @@
+   const char* oldValueData;
+ } SETTING;
+ 
+-#define APP_REG_NAME L"Pale Moon"
++#define APP_REG_NAME L"Kousaka Navigator"
+ #define VAL_FILE_ICON "%APPPATH%,1"
+ #define VAL_OPEN "\"%APPPATH%\" -osint -url \"%1\""
+ #define OLD_VAL_OPEN "\"%APPPATH%\" -requestPending -osint -url \"%1\""
+@@ -182,10 +182,10 @@
+   // File Handler Class
+   // ***keep this as the first entry because when aForAllTypes is not set below
+   // it will skip over this check.***
+-  { MAKE_KEY_NAME1("PaleMoonHTML", SOC), VAL_OPEN, OLD_VAL_OPEN },
++  { MAKE_KEY_NAME1("KousakaNavigatorHTML", SOC), VAL_OPEN, OLD_VAL_OPEN },
+ 
+   // Protocol Handler Class - for Vista and above
+-  { MAKE_KEY_NAME1("PaleMoonURL", SOC), VAL_OPEN, OLD_VAL_OPEN },
++  { MAKE_KEY_NAME1("KousakaNavigatorURL", SOC), VAL_OPEN, OLD_VAL_OPEN },
+ 
+   // Protocol Handlers
+   { MAKE_KEY_NAME1("HTTP", DI), VAL_FILE_ICON },
+@@ -199,10 +199,10 @@
+ // are incorrect they are fixed without notifying the user.
+ static SETTING gDDESettings[] = {
+   // File Handler Class
+-  { MAKE_KEY_NAME1("Software\\Classes\\PaleMoonHTML", SOD) },
++  { MAKE_KEY_NAME1("Software\\Classes\\KousakaNavigatorHTML", SOD) },
+ 
+   // Protocol Handler Class - for Vista and above
+-  { MAKE_KEY_NAME1("Software\\Classes\\PaleMoonURL", SOD) },
++  { MAKE_KEY_NAME1("Software\\Classes\\KousakaNavigatorURL", SOD) },
+ 
+   // Protocol Handlers
+   { MAKE_KEY_NAME1("Software\\Classes\\FTP", SOD) },
+@@ -339,7 +339,7 @@
+     return false;
+   }
+ 
+-  LPCWSTR progID = isProtocol ? L"PaleMoonURL" : L"PaleMoonHTML";
++  LPCWSTR progID = isProtocol ? L"KousakaNavigatorURL" : L"KousakaNavigatorHTML";
+   bool isDefault = !wcsicmp(registeredApp, progID);
+   CoTaskMemFree(registeredApp);
+ 
+@@ -371,8 +371,8 @@
+ 
+ /*
+  * Query's the AAR for the default status.
+- * This only checks for PaleMoonURL and if aCheckAllTypes is set, then
+- * it also checks for PaleMoonHTML.  Note that those ProgIDs are shared
++ * This only checks for KousakaNavigatorURL and if aCheckAllTypes is set, then
++ * it also checks for KousakaNavigatorHTML.  Note that those ProgIDs are shared
+  * by all PaleMoon browsers.
+ */
+ bool
+--- a/palemoon/installer/windows/nsis/shared.nsh
++++ b/palemoon/installer/windows/nsis/shared.nsh
+@@ -13,9 +13,9 @@
+   ; start menu tile.  In case there are 2 PaleMoon installations, we only do
+   ; this if the application being updated is the default.
+   ReadRegStr $0 HKCU "Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice" "ProgId"
+-  ${If} $0 == "PaleMoonURL"
++  ${If} $0 == "KousakaNavigatorURL"
+   ${AndIf} $9 != 0 ; We're not running in session 0
+-    ReadRegStr $0 HKCU "Software\Classes\PaleMoonURL\shell\open\command" ""
++    ReadRegStr $0 HKCU "Software\Classes\KousakaNavigatorURL\shell\open\command" ""
+     ${GetPathFromString} "$0" $0
+     ${GetParent} "$0" $0
+     ${If} ${FileExists} "$0"
+@@ -268,9 +268,9 @@
+   ClearErrors
+   EnumRegKey $7 HKCR "${FILE_TYPE}" 0
+   ${If} ${Errors}
+-    WriteRegStr SHCTX "SOFTWARE\Classes\${FILE_TYPE}"  "" "PaleMoonHTML"
+-  ${EndIf}
+-  WriteRegStr SHCTX "SOFTWARE\Classes\${FILE_TYPE}\OpenWithProgids" "PaleMoonHTML" ""
++    WriteRegStr SHCTX "SOFTWARE\Classes\${FILE_TYPE}"  "" "KousakaNavigatorHTML"
++  ${EndIf}
++  WriteRegStr SHCTX "SOFTWARE\Classes\${FILE_TYPE}\OpenWithProgids" "KousakaNavigatorHTML" ""
+ !macroend
+ !define AddAssociationIfNoneExist "!insertmacro AddAssociationIfNoneExist"
+ 
+@@ -282,30 +282,30 @@
+   StrCpy $0 "SOFTWARE\Classes"
+   StrCpy $2 "$\"$8$\" -osint -url $\"%1$\""
+ 
+-  ; Associate the file handlers with PaleMoonHTML
++  ; Associate the file handlers with KousakaNavigatorHTML
+   ReadRegStr $6 SHCTX "$0\.htm" ""
+-  ${If} "$6" != "PaleMoonHTML"
+-    WriteRegStr SHCTX "$0\.htm"   "" "PaleMoonHTML"
++  ${If} "$6" != "KousakaNavigatorHTML"
++    WriteRegStr SHCTX "$0\.htm"   "" "KousakaNavigatorHTML"
+   ${EndIf}
+ 
+   ReadRegStr $6 SHCTX "$0\.html" ""
+-  ${If} "$6" != "PaleMoonHTML"
+-    WriteRegStr SHCTX "$0\.html"  "" "PaleMoonHTML"
++  ${If} "$6" != "KousakaNavigatorHTML"
++    WriteRegStr SHCTX "$0\.html"  "" "KousakaNavigatorHTML"
+   ${EndIf}
+ 
+   ReadRegStr $6 SHCTX "$0\.shtml" ""
+-  ${If} "$6" != "PaleMoonHTML"
+-    WriteRegStr SHCTX "$0\.shtml" "" "PaleMoonHTML"
++  ${If} "$6" != "KousakaNavigatorHTML"
++    WriteRegStr SHCTX "$0\.shtml" "" "KousakaNavigatorHTML"
+   ${EndIf}
+ 
+   ReadRegStr $6 SHCTX "$0\.xht" ""
+-  ${If} "$6" != "PaleMoonHTML"
+-    WriteRegStr SHCTX "$0\.xht"   "" "PaleMoonHTML"
++  ${If} "$6" != "KousakaNavigatorHTML"
++    WriteRegStr SHCTX "$0\.xht"   "" "KousakaNavigatorHTML"
+   ${EndIf}
+ 
+   ReadRegStr $6 SHCTX "$0\.xhtml" ""
+-  ${If} "$6" != "PaleMoonHTML"
+-    WriteRegStr SHCTX "$0\.xhtml" "" "PaleMoonHTML"
++  ${If} "$6" != "KousakaNavigatorHTML"
++    WriteRegStr SHCTX "$0\.xhtml" "" "KousakaNavigatorHTML"
+   ${EndIf}
+ 
+   ${AddAssociationIfNoneExist} ".oga"
+@@ -313,12 +313,12 @@
+   ${AddAssociationIfNoneExist} ".ogv"
+   ${AddAssociationIfNoneExist} ".webm"
+ 
+-  ; An empty string is used for the 5th param because PaleMoonHTML is not a
++  ; An empty string is used for the 5th param because KousakaNavigatorHTML is not a
+   ; protocol handler
+-  ${AddDisabledDDEHandlerValues} "PaleMoonHTML" "$2" "$8,1" \
++  ${AddDisabledDDEHandlerValues} "KousakaNavigatorHTML" "$2" "$8,1" \
+                                  "${AppRegName} HTML Document" ""
+ 
+-  ${AddDisabledDDEHandlerValues} "PaleMoonURL" "$2" "$8,1" "${AppRegName} URL" \
++  ${AddDisabledDDEHandlerValues} "KousakaNavigatorURL" "$2" "$8,1" "${AppRegName} URL" \
+                                  "true"
+   ; An empty string is used for the 4th & 5th params because the following
+   ; protocol handlers already have a display name and the additional keys
+@@ -384,35 +384,35 @@
+   WriteRegStr ${RegKey} "$0\Capabilities" "ApplicationIcon" "$8,0"
+   WriteRegStr ${RegKey} "$0\Capabilities" "ApplicationName" "${BrandShortName}"
+ 
+-  WriteRegStr ${RegKey} "$0\Capabilities\FileAssociations" ".htm"   "PaleMoonHTML"
+-  WriteRegStr ${RegKey} "$0\Capabilities\FileAssociations" ".html"  "PaleMoonHTML"
+-  WriteRegStr ${RegKey} "$0\Capabilities\FileAssociations" ".shtml" "PaleMoonHTML"
+-  WriteRegStr ${RegKey} "$0\Capabilities\FileAssociations" ".xht"   "PaleMoonHTML"
+-  WriteRegStr ${RegKey} "$0\Capabilities\FileAssociations" ".xhtml" "PaleMoonHTML"
++  WriteRegStr ${RegKey} "$0\Capabilities\FileAssociations" ".htm"   "KousakaNavigatorHTML"
++  WriteRegStr ${RegKey} "$0\Capabilities\FileAssociations" ".html"  "KousakaNavigatorHTML"
++  WriteRegStr ${RegKey} "$0\Capabilities\FileAssociations" ".shtml" "KousakaNavigatorHTML"
++  WriteRegStr ${RegKey} "$0\Capabilities\FileAssociations" ".xht"   "KousakaNavigatorHTML"
++  WriteRegStr ${RegKey} "$0\Capabilities\FileAssociations" ".xhtml" "KousakaNavigatorHTML"
+ 
+   WriteRegStr ${RegKey} "$0\Capabilities\StartMenu" "StartMenuInternet" "$R9"
+ 
+-  WriteRegStr ${RegKey} "$0\Capabilities\URLAssociations" "ftp"    "PaleMoonURL"
+-  WriteRegStr ${RegKey} "$0\Capabilities\URLAssociations" "http"   "PaleMoonURL"
+-  WriteRegStr ${RegKey} "$0\Capabilities\URLAssociations" "https"  "PaleMoonURL"
++  WriteRegStr ${RegKey} "$0\Capabilities\URLAssociations" "ftp"    "KousakaNavigatorURL"
++  WriteRegStr ${RegKey} "$0\Capabilities\URLAssociations" "http"   "KousakaNavigatorURL"
++  WriteRegStr ${RegKey} "$0\Capabilities\URLAssociations" "https"  "KousakaNavigatorURL"
+ 
+   ; Vista Registered Application
+   WriteRegStr ${RegKey} "Software\RegisteredApplications" "${AppRegName}" "$0\Capabilities"
+ !macroend
+ !define SetStartMenuInternet "!insertmacro SetStartMenuInternet"
+ 
+-; The IconHandler reference for PaleMoonHTML can end up in an inconsistent state
++; The IconHandler reference for KousakaNavigatorHTML can end up in an inconsistent state
+ ; due to changes not being detected by the IconHandler for side by side
+ ; installs (see bug 268512). The symptoms can be either an incorrect icon or no
+ ; icon being displayed for files associated with PaleMoon (does not use SHCTX).
+ !macro FixShellIconHandler RegKey
+   ClearErrors
+-  ReadRegStr $1 ${RegKey} "Software\Classes\PaleMoonHTML\ShellEx\IconHandler" ""
++  ReadRegStr $1 ${RegKey} "Software\Classes\KousakaNavigatorHTML\ShellEx\IconHandler" ""
+   ${Unless} ${Errors}
+-    ReadRegStr $1 ${RegKey} "Software\Classes\PaleMoonHTML\DefaultIcon" ""
++    ReadRegStr $1 ${RegKey} "Software\Classes\KousakaNavigatorHTML\DefaultIcon" ""
+     ${GetLongPath} "$INSTDIR\${FileMainEXE}" $2
+     ${If} "$1" != "$2,1"
+-      WriteRegStr ${RegKey} "Software\Classes\PaleMoonHTML\DefaultIcon" "" "$2,1"
++      WriteRegStr ${RegKey} "Software\Classes\KousakaNavigatorHTML\DefaultIcon" "" "$2,1"
+     ${EndIf}
+   ${EndUnless}
+ !macroend
+@@ -513,7 +513,7 @@
+     ${WriteRegStr2} $1 "$0" "DisplayVersion" "${AppVersion}" 0
+     ${WriteRegStr2} $1 "$0" "HelpLink" "${HelpLink}" 0
+     ${WriteRegStr2} $1 "$0" "InstallLocation" "$8" 0
+-    ${WriteRegStr2} $1 "$0" "Publisher" "Moonchild Productions" 0
++    ${WriteRegStr2} $1 "$0" "Publisher" "${CompanyName}" 0
+     ${WriteRegStr2} $1 "$0" "UninstallString" "$\"$8\uninstall\helper.exe$\"" 0
+     DeleteRegValue SHCTX "$0" "URLInfoAbout"
+ ; Don't add URLUpdateInfo which is the release notes url except for the release
+@@ -547,7 +547,7 @@
+ ; HKCU Software\Classes keys when associating handlers. The fix uses the merged
+ ; view in HKCR to check for existance of an existing association. This macro
+ ; cleans affected installations by removing the HKLM and HKCU value if it is set
+-; to PaleMoonHTML when there is a value for PersistentHandler or by removing the
++; to KousakaNavigatorHTML when there is a value for PersistentHandler or by removing the
+ ; HKCU value when the HKLM value has a value other than an empty string.
+ !macro FixBadFileAssociation FILE_TYPE
+   ; Only delete the default value in case the key has values for OpenWithList,
+@@ -556,16 +556,16 @@
+   ReadRegStr $1 HKLM "Software\Classes\${FILE_TYPE}" ""
+   ReadRegStr $2 HKCR "${FILE_TYPE}\PersistentHandler" ""
+   ${If} "$2" != ""
+-    ; Since there is a persistent handler remove PaleMoonHTML as the default
+-    ; value from both HKCU and HKLM if it set to PaleMoonHTML.
+-    ${If} "$0" == "PaleMoonHTML"
++    ; Since there is a persistent handler remove KousakaNavigatorHTML as the default
++    ; value from both HKCU and HKLM if it set to KousakaNavigatorHTML.
++    ${If} "$0" == "KousakaNavigatorHTML"
+       DeleteRegValue HKCU "Software\Classes\${FILE_TYPE}" ""
+     ${EndIf}
+-    ${If} "$1" == "PaleMoonHTML"
++    ${If} "$1" == "KousakaNavigatorHTML"
+       DeleteRegValue HKLM "Software\Classes\${FILE_TYPE}" ""
+     ${EndIf}
+-  ${ElseIf} "$0" == "PaleMoonHTML"
+-    ; Since KHCU is set to PaleMoonHTML remove PaleMoonHTML as the default value
++  ${ElseIf} "$0" == "KousakaNavigatorHTML"
++    ; Since KHCU is set to KousakaNavigatorHTML remove KousakaNavigatorHTML as the default value
+     ; from HKCU if HKLM is set to a value other than an empty string.
+     ${If} "$1" != ""
+       DeleteRegValue HKCU "Software\Classes\${FILE_TYPE}" ""
+@@ -619,17 +619,17 @@
+   ; Only set the file and protocol handlers if the existing one under HKCR is
+   ; for this install location.
+ 
+-  ${IsHandlerForInstallDir} "PaleMoonHTML" $R9
++  ${IsHandlerForInstallDir} "KousakaNavigatorHTML" $R9
+   ${If} "$R9" == "true"
+-    ; An empty string is used for the 5th param because PaleMoonHTML is not a
++    ; An empty string is used for the 5th param because KousakaNavigatorHTML is not a
+     ; protocol handler.
+-    ${AddDisabledDDEHandlerValues} "PaleMoonHTML" "$2" "$8,1" \
++    ${AddDisabledDDEHandlerValues} "KousakaNavigatorHTML" "$2" "$8,1" \
+                                    "${AppRegName} HTML Document" ""
+   ${EndIf}
+ 
+-  ${IsHandlerForInstallDir} "PaleMoonURL" $R9
++  ${IsHandlerForInstallDir} "KousakaNavigatorURL" $R9
+   ${If} "$R9" == "true"
+-    ${AddDisabledDDEHandlerValues} "PaleMoonURL" "$2" "$8,1" \
++    ${AddDisabledDDEHandlerValues} "KousakaNavigatorURL" "$2" "$8,1" \
+                                    "${AppRegName} URL" "true"
+   ${EndIf}
+ 
+@@ -663,10 +663,6 @@
+   ; Remove support for launching chrome urls from the shell during install or
+   ; update if the DefaultIcon is from palemoon.exe (Bug 301073).
+   ${RegCleanAppHandler} "chrome"
+-
+-  ; Remove protocol handler registry keys added by the MS shim
+-  DeleteRegKey HKLM "Software\Classes\PaleMoon.URL"
+-  DeleteRegKey HKCU "Software\Classes\PaleMoon.URL"
+ 
+   ; Delete gopher from Capabilities\URLAssociations if it is present.
+   ${StrFilter} "${FileMainEXE}" "+" "" "" $R9
+@@ -677,10 +673,10 @@
+     DeleteRegValue HKLM "$0\Capabilities\URLAssociations" "gopher"
+   ${EndUnless}
+ 
+-  ; Delete gopher from the user's UrlAssociations if it points to PaleMoonURL.
++  ; Delete gopher from the user's UrlAssociations if it points to KousakaNavigatorURL.
+   StrCpy $0 "Software\Microsoft\Windows\Shell\Associations\UrlAssociations\gopher"
+   ReadRegStr $2 HKCU "$0\UserChoice" "Progid"
+-  ${If} "$2" == "PaleMoonURL"
++  ${If} "$2" == "KousakaNavigatorURL"
+     DeleteRegKey HKCU "$0"
+   ${EndIf}
+ !macroend
+--- a/palemoon/installer/windows/nsis/installer.nsi
++++ b/palemoon/installer/windows/nsis/installer.nsi
+@@ -244,7 +244,6 @@
+   ${InitHashAppModelId} "$INSTDIR" "Software\Mozilla\${AppName}\TaskBarIDs"
+ 
+   ; Remove the updates directory for Vista and above
+-  ${CleanUpdateDirectories} "Mozilla\Pale Moon" "Mozilla\updates"
+ 
+   ${RemoveDeprecatedFiles}
+   ${RemovePrecompleteEntries} "false"
+@@ -355,17 +354,17 @@
+   ; it doesn't cause problems always add them.
+   ${SetUninstallKeys}
+ 
+-  ; On install always add the PaleMoonHTML and PaleMoonURL keys.
+-  ; An empty string is used for the 5th param because PaleMoonHTML is not a
++  ; On install always add the KousakaNavigatorHTML and KousakaNavigatorURL keys.
++  ; An empty string is used for the 5th param because KousakaNavigatorHTML is not a
+   ; protocol handler.
+   ${GetLongPath} "$INSTDIR\${FileMainEXE}" $8
+   StrCpy $2 "$\"$8$\" -osint -url $\"%1$\""
+ 
+-  ; In Win8, the delegate execute handler picks up the value in PaleMoonURL and
+-  ; PaleMoonHTML to launch the desktop browser when it needs to.
+-  ${AddDisabledDDEHandlerValues} "PaleMoonHTML" "$2" "$8,1" \
++  ; In Win8, the delegate execute handler picks up the value in KousakaNavigatorURL and
++  ; KousakaNavigatorHTML to launch the desktop browser when it needs to.
++  ${AddDisabledDDEHandlerValues} "KousakaNavigatorHTML" "$2" "$8,1" \
+                                  "${AppRegName} Document" ""
+-  ${AddDisabledDDEHandlerValues} "PaleMoonURL" "$2" "$8,1" "${AppRegName} URL" \
++  ${AddDisabledDDEHandlerValues} "KousakaNavigatorURL" "$2" "$8,1" "${AppRegName} URL" \
+                                  "true"
+ 
+   ; For pre win8, the following keys should only be set if we can write to HKLM.
+@@ -529,7 +528,7 @@
+       ; If we have something other than empty string now, write the value.
+       ${If} "$0" != ""
+         ClearErrors
+-        WriteRegStr HKCU "Software\Mozilla\Pale Moon" "OldDefaultBrowserCommand" "$0"
++        WriteRegStr HKCU "Software\Kousaka\Kousaka Navigator" "OldDefaultBrowserCommand" "$0"
+       ${EndIf}
+ 
+       ${LogHeader} "Setting as the default browser"
+@@ -545,7 +544,7 @@
+     ${ElseIfNot} ${Errors}
+       ${LogHeader} "Writing default-browser opt-out"
+       ClearErrors
+-      WriteRegStr HKCU "Software\Mozilla\Pale Moon" "DefaultBrowserOptOut" "True"
++      WriteRegStr HKCU "Software\Kousaka\Kousaka Navigator" "DefaultBrowserOptOut" "True"
+       ${If} ${Errors}
+         ${LogMsg} "Error writing default-browser opt-out"
+       ${EndIf}
+--- a/palemoon/installer/windows/nsis/uninstaller.nsi
++++ b/palemoon/installer/windows/nsis/uninstaller.nsi
+@@ -200,7 +200,6 @@
+   ${EndIf}
+ 
+   ; Remove the updates directory for Vista and above
+-  ${un.CleanUpdateDirectories} "Mozilla\PaleMoon" "Mozilla\updates"
+ 
+   ; Remove any app model id's stored in the registry for this install path
+   DeleteRegValue HKCU "Software\Mozilla\${AppName}\TaskBarIDs" "$INSTDIR"
+@@ -220,26 +219,26 @@
+     ${un.SetAppLSPCategories}
+   ${EndIf}
+ 
+-  ${un.RegCleanAppHandler} "PaleMoonURL"
+-  ${un.RegCleanAppHandler} "PaleMoonHTML"
++  ${un.RegCleanAppHandler} "KousakaNavigatorURL"
++  ${un.RegCleanAppHandler} "KousakaNavigatorHTML"
+   ${un.RegCleanProtocolHandler} "ftp"
+   ${un.RegCleanProtocolHandler} "http"
+   ${un.RegCleanProtocolHandler} "https"
+ 
+   ClearErrors
+-  ReadRegStr $R9 HKCR "PaleMoonHTML" ""
+-  ; Don't clean up the file handlers if the PaleMoonHTML key still exists since
++  ReadRegStr $R9 HKCR "KousakaNavigatorHTML" ""
++  ; Don't clean up the file handlers if the KousakaNavigatorHTML key still exists since
+   ; there should be a second installation that may be the default file handler
+   ${If} ${Errors}
+-    ${un.RegCleanFileHandler}  ".htm"   "PaleMoonHTML"
+-    ${un.RegCleanFileHandler}  ".html"  "PaleMoonHTML"
+-    ${un.RegCleanFileHandler}  ".shtml" "PaleMoonHTML"
+-    ${un.RegCleanFileHandler}  ".xht"   "PaleMoonHTML"
+-    ${un.RegCleanFileHandler}  ".xhtml" "PaleMoonHTML"
+-    ${un.RegCleanFileHandler}  ".oga"  "PaleMoonHTML"
+-    ${un.RegCleanFileHandler}  ".ogg"  "PaleMoonHTML"
+-    ${un.RegCleanFileHandler}  ".ogv"  "PaleMoonHTML"
+-    ${un.RegCleanFileHandler}  ".webm"  "PaleMoonHTML"
++    ${un.RegCleanFileHandler}  ".htm"   "KousakaNavigatorHTML"
++    ${un.RegCleanFileHandler}  ".html"  "KousakaNavigatorHTML"
++    ${un.RegCleanFileHandler}  ".shtml" "KousakaNavigatorHTML"
++    ${un.RegCleanFileHandler}  ".xht"   "KousakaNavigatorHTML"
++    ${un.RegCleanFileHandler}  ".xhtml" "KousakaNavigatorHTML"
++    ${un.RegCleanFileHandler}  ".oga"  "KousakaNavigatorHTML"
++    ${un.RegCleanFileHandler}  ".ogg"  "KousakaNavigatorHTML"
++    ${un.RegCleanFileHandler}  ".ogv"  "KousakaNavigatorHTML"
++    ${un.RegCleanFileHandler}  ".webm"  "KousakaNavigatorHTML"
+   ${EndIf}
+ 
+   SetShellVarContext all  ; Set SHCTX to HKLM
+@@ -292,7 +291,7 @@
+     StrCpy $0 "Software\Microsoft\MediaPlayer\ShimInclusionList\plugin-container.exe"
+     DeleteRegKey HKLM "$0"
+     DeleteRegKey HKCU "$0"
+-    StrCpy $0 "Software\Classes\MIME\Database\Content Type\application/x-xpinstall;app=PaleMoon"
++    StrCpy $0 "Software\Classes\MIME\Database\Content Type\application/x-xpinstall;app=KousakaNavigator"
+     DeleteRegKey HKLM "$0"
+     DeleteRegKey HKCU "$0"
+   ${Else}
+@@ -389,7 +388,7 @@
+   ; subsequently deleted after checking. If the value is found during startup
+   ; the browser will offer to Reset PaleMoon. We use the UpdateChannel to match
+   ; uninstalls of PaleMoon-release with reinstalls of PaleMoon-release, for example.
+-  WriteRegStr HKCU "Software\Mozilla\PaleMoon" "Uninstalled-${UpdateChannel}" "True"
++  WriteRegStr HKCU "Software\Kousaka\Kousaka Navigator" "Uninstalled-${UpdateChannel}" "True"
+ 
+   ${un.IsFirewallSvcRunning}
+   Pop $0
