@@ -30,6 +30,22 @@ with pefile.PE(sys.argv[1], fast_load=True) as pe:
 PY
 tar -C "$src" --dereference --exclude=./uninstall --exclude=./d3dcompiler_47.dll -cf - . | tar -C "$dest" -xf -
 cp xp-runtime/*.dll "$dest/"
+python3 - "$dest" <<'PY'
+from pathlib import Path
+import sys
+import pefile
+
+for path in Path(sys.argv[1]).rglob('*'):
+    if path.suffix.lower() not in ('.dll', '.exe'):
+        continue
+    with pefile.PE(str(path), fast_load=True) as pe:
+        pe.parse_data_directories(directories=[1, 13])
+        for kind in ('IMPORT', 'DELAY_IMPORT'):
+            for dll in getattr(pe, 'DIRECTORY_ENTRY_' + kind, []):
+                for symbol in dll.imports:
+                    if dll.dll.lower() == b'kernel32.dll' and (symbol.name or b'').startswith(b'K32'):
+                        sys.exit(f'{path.name} imports {symbol.name.decode()}. Rebuild with PSAPI_VERSION=1.')
+PY
 cp xp-support/LICENSE "$dest/YY-Thunks-LICENSE.txt"
 cat > "$dest/Test.cmd" <<'CMD'
 @echo off

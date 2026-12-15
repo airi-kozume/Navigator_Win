@@ -1,0 +1,17 @@
+--- a/platform/config/rules.mk
++++ b/platform/config/rules.mk
+@@ -17,6 +17,14 @@
+ 
+ ifndef INCLUDED_CONFIG_MK
+ include $(topsrcdir)/config/config.mk
++
++# XP exports process status APIs through PSAPI, before the K32 names existed.
++ifdef NAVIGATOR_XP_THUNKS
++DEFINES += -DPSAPI_VERSION=1
++ifeq ($(SHARED_LIBRARY),mozjs.dll)
++EXTRA_DSO_LDOPTS += psapi.lib
++endif
++endif
+ endif
+ 
+ ifndef INCLUDED_VERSION_MK

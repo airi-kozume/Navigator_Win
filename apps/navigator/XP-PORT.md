@@ -146,3 +146,18 @@ febb6f815143223e4eedee624686a7b61a45bf21785e883eaa573d53d7ebe0f9
 has a flat archive root. Only the launcher bytes changed. ZIP integrity and
 Wine winxp JavaScript title tests passed. XP retest pending. If the same
 error persists collect the matching System log SideBySide events.
+
+### Private VM candidate 3, process status imports
+
+Manifest revision 2 reached the XP loader's K32GetProcessMemoryInfo
+failure. Patch 35 sets PSAPI_VERSION=1 and links mozjs with psapi.lib.
+Use a fresh object tree or rebuild js/src/Memory.obj, xpcom/base/
+Unified_cpp_xpcom_base1.obj, widget/windows/WinMouseScrollHandler.obj
+and dom/media/platforms/wmf/Unified_cpp_media_platforms_wmf0.obj before
+relinking. Staging now rejects direct and delayed K32 imports.
+
+Navigator-XP-psapi3.zip SHA-256
+22a4d6e51833c4d7bd5d560d0c9bb7bab26f8d24942d3864b62510755ea66a9e
+passed ZIP integrity and Wine winxp JavaScript title tests. Only mozjs.dll
+and xul.dll changed. All six affected imports now reference psapi.dll.
+XP retest and OS export verification remain pending.
