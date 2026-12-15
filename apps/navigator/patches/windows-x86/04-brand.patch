@@ -1,26 +1,42 @@
 --- a/palemoon/app/palemoon.exe.manifest
 +++ b/palemoon/app/palemoon.exe.manifest
-@@ -3,10 +3,10 @@
+@@ -2,23 +2,18 @@
+ <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
  <assemblyIdentity
          version="1.0.0.0"
-         processorArchitecture="*"
+-        processorArchitecture="*"
 -        name="Pale Moon"
++        processorArchitecture="x86"
 +        name="Kousaka.KousakaNavigator"
          type="win32"
  />
 -<description>Pale Moon</description>
+-<application>
+-  <windowsSettings>
+-	<activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+-  </windowsSettings>
+-</application>
 +<description>Kousaka Navigator</description>
- <application>
-   <windowsSettings>
- 	<activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+ <dependency>
+         <dependentAssembly>
+                 <assemblyIdentity
+                         type="win32"
+                         name="Microsoft.Windows.Common-Controls"
+                         version="6.0.0.0"
+-                        processorArchitecture="*"
++                        processorArchitecture="x86"
+                         publicKeyToken="6595b64144ccf1df"
+                         language="*"
+                 />
 --- a/palemoon/app/Makefile.in
 +++ b/palemoon/app/Makefile.in
-@@ -36,7 +36,7 @@
+@@ -36,7 +36,8 @@
  ifeq ($(OS_ARCH),WINNT)
  # Rebuild firefox.exe if the manifest changes - it's included by splash.rc.
  # (this dependency should really be just for firefox.exe, not other targets)
 -EXTRA_DEPS += $(PROGRAM).manifest
 +EXTRA_DEPS += palemoon.exe.manifest
++module.res: palemoon.exe.manifest
  endif
  
  PROGRAMS_DEST = $(DIST)/bin

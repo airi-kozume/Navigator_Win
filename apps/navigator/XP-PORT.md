@@ -130,3 +130,19 @@ and KousakaNavigator/35.1.0 in its title. Wine reported H.264 decoder
 unavailable. This does not verify XP loader support, SSE2-only hardware,
 TLS, media, complete identity, Sync absence or installer behavior.
 No publication, source freeze or redistribution clearance.
+
+### XP launch investigation, manifest revision 2
+
+The user reported an application configuration error on XP with the first
+candidate, including after installing the redistributable. Edition and
+service pack remain unconfirmed. Suspect the launcher's asm.v1 application
+element wrapping activeCodePage. Patch 04 removes that block, sets both
+assembly architectures to x86 and adds the resource dependency. Regenerate
+the object Makefile or rebuild module.res explicitly when upgrading.
+Staging now checks the embedded resource with Python pefile.
+
+Navigator-XP-manifest2.zip SHA-256
+febb6f815143223e4eedee624686a7b61a45bf21785e883eaa573d53d7ebe0f9
+has a flat archive root. Only the launcher bytes changed. ZIP integrity and
+Wine winxp JavaScript title tests passed. XP retest pending. If the same
+error persists collect the matching System log SideBySide events.
