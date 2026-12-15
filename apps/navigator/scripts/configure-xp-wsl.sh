@@ -24,6 +24,8 @@ export PATH="$tools:$PATH"
 vc="${XP_VC_DIR:-/mnt/c/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.51.36231}"
 export XP_CL="$vc/bin/Hostx64/x86/cl.exe"
 export XP_ML="$vc/bin/Hostx64/x86/ml.exe"
+export XP_DUMPBIN="$vc/bin/Hostx64/x86/dumpbin.exe"
+install -m755 ../../scripts/dumpbin-wsl.sh "$tools/dumpbin"
 install -m755 ../../scripts/ml-wsl.sh "$tools/ml-wrapper"
 ln -sfn ml-wrapper "$tools/ml.exe"
 # libffi's msvcc.sh invokes the assembler without the Windows suffix.

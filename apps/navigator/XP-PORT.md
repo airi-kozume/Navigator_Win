@@ -96,3 +96,37 @@ with pefile, adding --system32 pointing to a reference XP SP3 x86 System32
 for OS export checks. Review delayed imports separately. Microsoft runtime
 DLLs report subsystem versions above 5.01. Preserve their original bytes
 and verify actual loader behavior in the VM.
+
+### Private VM candidate, same day
+
+Full make and stage-package passed after connecting Microsoft dumpbin for
+the module ordering check, copying NSIS inputs and selecting host Brotli.
+From apps/navigator after configure and runtime preparation run
+
+    bash scripts/configure-xp-wsl.sh make -j10
+    bash scripts/configure-xp-wsl.sh make -C palemoon/installer stage-package
+    bash scripts/stage-xp-test.sh
+
+The last command writes a fresh test folder. Copy it locally to XP SP3
+x86 and run Test.cmd. Decline the default browser prompt. Temporary
+profiles remain under TEMP for diagnostics. No installer or uninstaller
+is included. The private folder excludes d3dcompiler_47.dll because of
+InitializeCriticalSectionEx. Check software graphics and WebGL separately.
+Include concrt140.dll for MSVCP140 delayed imports.
+
+Local Navigator-XP.zwD4wa8Q.zip SHA-256
+f199d8e2c5750fcff63901277d260ce5d7b3b6c90973ae731a98a95876ba9bc1
+passed unzip -t. Browser PEs report i386 5.01. Private export checks
+found no missing symbols. XP system exports remain unchecked.
+Packaged application.ini matched the required identity. Both resource
+indexes were readable, including the Kousaka theme frame and About files.
+No services/sync or weave/ paths appeared in those indexes.
+
+Wine 10 WoW64 under Xvfb opened a fresh profile and displayed Kousaka
+Navigator and the default browser prompt. With Wine's per-app winxp
+version setting and default-browser prompt suppressed in a separate
+test profile, a local JavaScript page displayed Windows NT 5.1, WOW64
+and KousakaNavigator/35.1.0 in its title. Wine reported H.264 decoder
+unavailable. This does not verify XP loader support, SSE2-only hardware,
+TLS, media, complete identity, Sync absence or installer behavior.
+No publication, source freeze or redistribution clearance.

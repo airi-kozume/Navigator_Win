@@ -27,7 +27,7 @@ def read(f, dirs):
 exports = {}
 def check(name, symbol, seen):
     if name not in images:
-        if args.system32 or name.startswith(('api-ms-win-crt-', 'vcruntime', 'msvcp')):
+        if args.system32 or name.startswith(('api-ms-win-crt-', 'vcruntime', 'msvcp', 'concrt', 'ucrtbase')):
             issues.add("missing file " + name)
         return
     if images[name].parent != args.system32 and name not in visited:
@@ -71,7 +71,7 @@ while roots:
                 for i in entry.imports:
                     symbol = i.name.decode() if i.name else '#' + str(i.ordinal)
                     print(kind, name, dll, symbol, sep='\t')
-                    if kind == 'IMPORT':
+                    if kind == 'IMPORT' or dll in images or dll.startswith('concrt'):
                         check(dll, symbol, set())
 if not args.system32:
     print("XP system exports not checked. Review delay imports separately.", file=sys.stderr)

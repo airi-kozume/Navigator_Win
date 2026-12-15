@@ -1,0 +1,11 @@
+--- a/platform/python/mozbuild/mozpack/mozjar.py
++++ b/platform/python/mozbuild/mozpack/mozjar.py
+@@ -798,7 +798,7 @@
+     def brotli_tool():
+             from buildconfig import topobjdir, substs
+             return os.path.join(topobjdir, 'dist', 'host', 'bin',
+-                               'brotli' + substs.get('BIN_SUFFIX', ''))
++                               'brotli' + substs.get('HOST_BIN_SUFFIX', ''))
+ 
+     @staticmethod
+     def run_brotli_tool(args, input):
