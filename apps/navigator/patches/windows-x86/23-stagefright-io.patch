@@ -1,0 +1,33 @@
+--- a/platform/media/libstagefright/system/core/liblog/logprint.c
++++ b/platform/media/libstagefright/system/core/liblog/logprint.c
+@@ -30,6 +30,7 @@
+ #include <log/logprint.h>
+ 
+ #ifdef _MSC_VER
++#include <io.h> /* write */
+ #if _MSC_VER < 1900
+ #include <nspr/prprf.h>
+ #define snprintf PR_snprintf
+--- a/platform/media/libstagefright/system/core/liblog/logd_write.c
++++ b/platform/media/libstagefright/system/core/liblog/logd_write.c
+@@ -39,8 +39,6 @@
+ #define snprintf PR_snprintf
+ #endif
+ #define __builtin_trap abort
+-static int W_OK = 0;
+-static int access(char* c, int i) { return -1; }
+ #endif
+ 
+ #if FAKE_LOG_DEVICE
+@@ -77,9 +75,11 @@
+ int __android_log_dev_available(void)
+ {
+     if (g_log_status == kLogUninitialized) {
++#ifndef _MSC_VER
+         if (access("/dev/"LOGGER_LOG_MAIN, W_OK) == 0)
+             g_log_status = kLogAvailable;
+         else
++#endif
+             g_log_status = kLogNotAvailable;
+     }
+ 
