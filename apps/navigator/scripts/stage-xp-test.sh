@@ -40,6 +40,13 @@ for path in Path(sys.argv[1]).rglob('*'):
         continue
     with pefile.PE(str(path), fast_load=True) as pe:
         pe.parse_data_directories(directories=[1, 13])
+        if path.name.lower() in ('icu78.dll', 'gkmedias.dll'):
+            imports = {i.name for dll in pe.DIRECTORY_ENTRY_IMPORT
+                       if dll.dll.lower() == b'msvcp140.dll' for i in dll.imports}
+            for lock, init in [(b'_Mtx_lock', b'_Mtx_init_in_situ'),
+                               (b'_Cnd_wait', b'_Cnd_init_in_situ')]:
+                if lock in imports and init not in imports:
+                    sys.exit(f'{path.name} lacks {init.decode()} for the VC 14.27 runtime')
         for kind in ('IMPORT', 'DELAY_IMPORT'):
             for dll in getattr(pe, 'DIRECTORY_ENTRY_' + kind, []):
                 for symbol in dll.imports:

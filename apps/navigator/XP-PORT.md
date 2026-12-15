@@ -161,3 +161,25 @@ Navigator-XP-psapi3.zip SHA-256
 passed ZIP integrity and Wine winxp JavaScript title tests. Only mozjs.dll
 and xul.dll changed. All six affected imports now reference psapi.dll.
 XP retest and OS export verification remain pending.
+
+### Private VM candidate 4, C++ synchronization
+
+The XP report for candidate 3 identifies kernel32 5.1.2600.5512 (SP3)
+and MSVCP140 14.27.29114.0 offset 0x17b53. Forcing the private Microsoft
+runtime in Wine reproduced the same null read in the _Mtx_lock helper.
+Earlier Wine runs did not establish compatibility with that runtime.
+
+Patch 36 selects _DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR so the library
+initializes synchronization storage. Recompile all objects in
+config/external/icu/common, config/external/icu/i18n and media/libjxl
+(451 here) or build fresh. Both icu78 and gkmedias now import
+_Mtx_init_in_situ and _Cnd_init_in_situ. No runtime bytes changed.
+
+Run bash scripts/smoke-xp-wine.sh with the staged directory, Wine 10,
+Xvfb and xdotool. This keeps a fresh prefix and log beside the payload.
+The native Microsoft MSVCP140 load and local JavaScript title passed.
+The staged files matched the tested tree byte for byte. Only icu78.dll
+and gkmedias.dll changed from candidate 3. ZIP integrity passed for
+Navigator-XP-mutex4.zip SHA-256
+1f4ff1baca6078a5bcfd669ca818783efe52ce2fe772aa3ffd71b82ea2b5fa85.
+XP VM retest pending. Edition unconfirmed.

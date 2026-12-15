@@ -1,0 +1,14 @@
+--- a/platform/config/rules.mk
++++ b/platform/config/rules.mk
+@@ -29,6 +29,11 @@
+ 
+ ifndef INCLUDED_VERSION_MK
+ include $(MOZILLA_DIR)/config/version.mk
++endif
++
++# VC 14.27 must construct its own mutex and condition variable storage.
++ifdef NAVIGATOR_XP_THUNKS
++DEFINES += -D_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR
+ endif
+ 
+ USE_AUTOTARGETS_MK = 1
