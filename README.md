@@ -197,3 +197,11 @@ It includes a matching frozen source bundle with the pinned UXP source. WSLg
 and an SSE2-only QEMU launch check have passed; physical Precise hardware
 validation is still pending. See the [release notes](apps/navigator/RELEASE-NOTES-35.1.0-pre1.md)
 and [compliance audit](apps/navigator/COMPLIANCE-AUDIT.md).
+
+## Windows XP, too
+
+Kirino has made it to the Luna desktop. The experimental [Windows XP SP3
+x86 build](https://github.com/airi-kozume/Navigator_Win/releases/tag/v35.1.0-xp1)
+has its own [release notes](apps/navigator/RELEASE-XP1.md) and
+[rebuild instructions](BUILD-XP.md). Grab the full source tarball attached
+to the release if you want to build it yourself.

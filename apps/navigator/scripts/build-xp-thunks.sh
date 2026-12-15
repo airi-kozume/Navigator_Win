@@ -4,15 +4,19 @@
 set -euo pipefail
 cd "$(dirname "$0")/../build"
 rev=34cef89dbe0609cc9e15f61c22f3e1981a6db279
-if [[ ! -d yy-thunks ]]; then
-    git init yy-thunks
-    git -C yy-thunks fetch --depth 1 https://github.com/Chuyu-Team/YY-Thunks.git "$rev"
-    git -C yy-thunks checkout --detach FETCH_HEAD
-fi
-[[ $(git -C yy-thunks rev-parse HEAD) == "$rev" ]]
-git -C yy-thunks diff --quiet HEAD
 mkdir -p xp-support
-git -C yy-thunks archive HEAD src LICENSE | tar -x -C xp-support
+if [[ -f ../vendor/yy-thunks-$rev.tar ]]; then
+    tar -xf "../vendor/yy-thunks-$rev.tar" -C xp-support
+else
+    if [[ ! -d yy-thunks ]]; then
+        git init yy-thunks
+        git -C yy-thunks fetch --depth 1 https://github.com/Chuyu-Team/YY-Thunks.git "$rev"
+        git -C yy-thunks checkout --detach FETCH_HEAD
+    fi
+    [[ $(git -C yy-thunks rev-parse HEAD) == "$rev" ]]
+    git -C yy-thunks diff --quiet HEAD
+    git -C yy-thunks archive HEAD src LICENSE | tar -x -C xp-support
+fi
 cd xp-support
 python3 - <<'PY'
 import xml.etree.ElementTree as ET

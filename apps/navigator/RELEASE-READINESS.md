@@ -82,3 +82,17 @@ of the product, and independent branding/source attribution is documented.
 Package/source inspection and the strict SSE2 QEMU startup check passed. The
 WSLg visual review passed. Hardware validation remains pending, so the release
 is a prerelease and states that limitation clearly.
+
+## Windows XP 35.1.0 prerelease 1, 2026-12-14
+
+| Check | Evidence |
+| --- | --- |
+| Candidate 4 in VirtualBox XP SP3 | Maintainer screenshots of branding, theme, About and HTTPS landing page. VC runtime also installed. Edition unconfirmed. |
+| Public layout on Wine 10 WoW64, winxp mode | Fresh profiles, native Microsoft MSVCP140 outside the app, local HTTPS JavaScript title passed. Wrong hostname and untrusted issuer sent bad-certificate and unknown-CA alerts respectively. Neither sent a page request. The UI showed generic page errors. |
+| Runtime download | Host Windows PowerShell verified the pinned SHA-256 and Microsoft signature. |
+| Static | i386, browser subsystem 5.01, Kousaka application identity, resource indexes and private imports checked. No K32 imports. Full XP system exports unverified. |
+| Outstanding | Clean XP with separate runtime only, physical SSE2 CPU, Vista, upgrades, persistence, media, WebGL, add-ons, extended performance, complete service traffic and on-target TLS rejection. Wine lacked H.264. |
+| Scope | Experimental unsigned ZIP. No installer, integration, uninstall or stable release claim. |
+
+See RELEASE-XP1.md and ../../BUILD-XP.md. Preserve this snapshot for any
+subsequent toolchain port.

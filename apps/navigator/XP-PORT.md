@@ -1,7 +1,7 @@
 # Navigator XP development build
 
-The initial target is XP Professional SP3 x86 with SSE2. No XP installation,
-executable, runtime, or release has been validated.
+The initial target is XP Professional SP3 x86 with SSE2. See the dated
+checkpoints below and ../../BUILD-XP.md for the XP prerelease.
 
 Start with the restored 35.1.0 Kousaka tree described in build/XP-HANDOFF.md,
 including all four extra files. The scripts operate directly on this XP checkout.

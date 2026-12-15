@@ -116,3 +116,26 @@ reuse license is not asserted. Sync is compiled out and is not a Navigator
 feature. The Debian maintainer is taken from the Navigator repository's public
 commit metadata. Final package metadata, resource inspection, and the matching
 source bundle are still being verified for this release candidate.
+
+## Windows XP 35.1.0 prerelease 1, 2026-12-14
+
+The earlier Linux results and permissions above remain specific to that
+release. The project owner separately confirmed inclusion of the About
+artwork in both XP prerelease archives. No broader reuse rights asserted.
+The XP ZIP includes icon and theme notices and licenses, both trademark
+notices, the platform license index, MPL 2.0 and the YY-Thunks MIT notice.
+The corresponding source includes the original icon, theme XPI and both
+About images, browser and platform trees, their third-party notices,
+patches, generated inputs and archived YY-Thunks sources. See BUILD-XP.md.
+
+The independent build omits Sync and the browser updater. Packaged brand
+preferences disable application updates and clear the inherited update URL.
+The About links retain factual attribution. Add-on discovery, add-on updates,
+blocklist and captive portal URLs remain inherited. The project claims no
+upstream endorsement or access to restricted services. No Microsoft runtime,
+SDK DLL, installer or private profile is in the public browser ZIP. See
+[Microsoft's redistribution guidance](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files/)
+and the [2019 REDIST list](https://learn.microsoft.com/en-us/visualstudio/releases/2019/redistribution).
+The host helper verifies Microsoft's installer hash and signature before
+copying it for separate offline installation. The Linux source recipe and
+existing service terms snapshots have not been replaced.
