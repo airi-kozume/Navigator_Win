@@ -182,4 +182,17 @@ The staged files matched the tested tree byte for byte. Only icu78.dll
 and gkmedias.dll changed from candidate 3. ZIP integrity passed for
 Navigator-XP-mutex4.zip SHA-256
 1f4ff1baca6078a5bcfd669ca818783efe52ce2fe772aa3ffd71b82ea2b5fa85.
-XP VM retest pending. Edition unconfirmed.
+
+#### VirtualBox XP retest, 2026-12-14
+
+The maintainer's screenshots confirm startup, the Kousaka Navigator
+35.1.0 (32-bit) About dialog, orange icon, Kirino & Ayase toolbar theme
+and rendering of the https://x.com/ landing page with a lock indicator.
+The prior VM log identifies XP SP3. Edition remains unconfirmed.
+The maintainer had installed the VC redistributable during troubleshooting.
+Use candidate 4 as the VM startup baseline. The local ZIP hash was rechecked.
+
+This is private prerelease evidence. Clean XP without the installed
+redistributable, wrong-host and untrusted certificate rejection, media,
+extensions, profile upgrades, SSE2-only execution and physical hardware
+remain unverified. The screenshots show no sign-in test.
